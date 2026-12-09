@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Tillana:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@plugin "daisyui" {
+    themes: light --default;
+}
+
+/* 2. Override only the colors you want on the built-in light theme */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+
+    /* Base background and text colors */
+    --color-base-100: #FFF9E8;
+    --color-base-200: #F5E9B5;
+    --color-base-300: #E9D99A;
+    --color-base-content: #292016;
+
+    /* Primary - Deep Brown */
+    --color-primary: #713F12;
+    --color-primary-content: #FFF9E8;
+
+    /* Secondary - Terracotta */
+    --color-secondary: #9A3412;
+    --color-secondary-content: #FFFFFF;
+
+    /* Accent - Antique Gold */
+    --color-accent: #B8860B;
+    --color-accent-content: #292016;
+
+
+    --color-neutral: #374151;
+    --color-neutral-content: #ffffff;
+
+    /* Status colors */
+    --color-info: #0ea5e9;
+    --color-info-content: #ffffff;
+
+    --color-success: #22c55e;
+    --color-success-content: #ffffff;
+
+    --color-warning: #eab308;
+    --color-warning-content: #1f2937;
+
+    --color-error: #ef4444;
+    --color-error-content: #ffffff;
+}
+
+@theme {
+    --font-tillana: "Tillana", cursive;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Prevents sticky navbar from covering the scrolled section */
+[id] {
+    scroll-margin-top: 5rem;
+    /* Adjust to your Navbar height */
+}
