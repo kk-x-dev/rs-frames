@@ -1,7 +1,7 @@
 import React from 'react';
-import { NavigationItems } from '../types/NavigationItems';
-import { Link, NavLink, useLocation } from 'react-router';
 import { FaExternalLinkAlt, FaInstagram, FaWhatsapp } from 'react-icons/fa';
+import { NavLink, useLocation } from 'react-router';
+import { NavigationItems } from '../types/NavigationItems';
 
 const footerItems = NavigationItems.filter((item) => item.showInFooter);
 console.log(footerItems)
@@ -171,3 +171,4 @@ export const Footer: React.FC = () => {
     </footer>
   );
 };
+export default Footer

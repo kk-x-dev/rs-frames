@@ -1,31 +1,57 @@
-import { FaHome } from "react-icons/fa";
-import { HiOutlineUser } from "react-icons/hi";
-import Navbar from "./components/Navbar";
-import { Route, Routes } from "react-router";
-import { Footer } from "./components/Footer";
-import { useScrollToHash } from "./hook/useScrollToHash";
-import { HomePage } from "./pages/HomePage";
-import { CollectionPage } from "./pages/CollectionPage";
-import { OurStoryPage } from "./pages/OurStoryPage";
-import { ContactPage } from "./pages/ContactPage";
+import { lazy, Suspense } from "react";
 
+import {StorefrontLayout} from "./Layout/StorefrontLayout";
+import { HomePage } from "./pages/HomePage";
+import { useScrollToHash } from "./hook/useScrollToHash";
+import { Route, Routes } from "react-router";
+
+
+const CollectionPage = lazy(() => import("./pages/CollectionPage"));
+const AllFramesPage = lazy(() => import("./pages/AllFramesPage"));
+const OurStoryPage = lazy(() => import("./pages/OurStoryPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const TestToast = lazy(() => import("./pages/TestToast"));
+
+
+const AdminLayout = lazy(() => import("./Layout/AdminLayout"));
+const AdminHomePage = lazy(() => import("./admin/AdminHomePage"));
+const AdminCollectionPage = lazy(() => import("./admin/AdminCollectionPage"));
+const CreateCollection = lazy(() => import("./admin/CreateCollectionPage"));
+const AddItemsPage = lazy(() => import("./admin/AddItemsPage"));
+
+
+
+
+const PageLoader = () => (
+  <div className="flex min-h-[60vh] items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-black" />
+  </div>
+);
 
 function App() {
   useScrollToHash();
   return (
-    <div className="px-2">
-      <Navbar />
-      <main className="max-w-7xl bg-base-100 mx-auto">
-        <Routes>
-          <Route path="/" element={<HomePage/>} />
-          <Route path="/collection" element={<CollectionPage/>} />
-          <Route path="/all-frames" element={<h1>About Page</h1>} />
-          <Route path="/our-story" element={<OurStoryPage/>} />
-          <Route path="/contact" element={<ContactPage/>} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Storefront Routes (With Navbar & Footer) */}
+        <Route element={<StorefrontLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/collection" element={<CollectionPage />} />
+          <Route path="/all-frames" element={<AllFramesPage/>} />
+          <Route path="/our-story" element={<OurStoryPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/tt" element={<TestToast />} />
+        </Route>
+
+        {/* Simple Admin Routes (With AdminLayout only) */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminHomePage />} />
+          <Route path="collection" element={<AdminCollectionPage />} />
+          <Route path="collection/add-collection" element={<CreateCollection />} />
+          <Route path="add-items" element={<AddItemsPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
   )
 }
 

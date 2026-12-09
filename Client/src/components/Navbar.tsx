@@ -9,7 +9,7 @@ import { NavigationItems } from "../types/NavigationItems";
 
 const headerItems = NavigationItems.filter((item)=>item.showInHeader)
 
-export default function Navbar() {
+export const  Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const closeMenu = () => setIsMobileMenuOpen(false);
@@ -105,3 +105,4 @@ export default function Navbar() {
         </header>
     );
 }
+export default Navbar

@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { NavLink } from 'react-router';
-import { CreateSlug } from "../utils/CreateSlug"
+import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa';
+import { NavLink } from 'react-router';
 interface CarouselSlide {
   id: number;
   src: string;
@@ -121,3 +120,4 @@ export const HeroSection = () => {
     </section>
   )
 }
+export default HeroSection

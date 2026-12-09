@@ -1,9 +1,8 @@
-import { NavLink } from 'react-router';
 import { HeroSection } from '../components/HeroSection';
 import { CollectionPage } from './CollectionPage';
-import { AllFramesPage } from './AllFramesPage';
 import { OurStoryPage } from './OurStoryPage';
 import { ContactPage } from './ContactPage';
+import { AllFramesPage } from './AllFramesPage';
 
 
 export const HomePage = () => {
@@ -19,3 +18,4 @@ export const HomePage = () => {
     </div>
     )
 }
+export default HomePage
