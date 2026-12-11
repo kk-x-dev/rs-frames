@@ -4,7 +4,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
-import connectDB from './config/db.js';
+import connectDB, { getDb } from './config/db.js';
 import collectionsRouter from './routes/collections.routes.js'
 
 const app = express();
@@ -42,7 +42,7 @@ async function startServer() {
   } catch (error) {
     console.error("Failed to start server:", error);
     process.exit(1);
-  }
+  } 
 }
 
 startServer();

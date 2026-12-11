@@ -4,6 +4,7 @@ import {StorefrontLayout} from "./Layout/StorefrontLayout";
 import { HomePage } from "./pages/HomePage";
 import { useScrollToHash } from "./hook/useScrollToHash";
 import { Route, Routes } from "react-router";
+import EditCollectionPage from "./admin/EditCollectionPage";
 
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
@@ -48,6 +49,7 @@ function App() {
           <Route index element={<AdminHomePage />} />
           <Route path="collection" element={<AdminCollectionPage />} />
           <Route path="collection/add-collection" element={<CreateCollection />} />
+          <Route path="collection/edit-collection/:id" element={<EditCollectionPage />} />
           <Route path="add-items" element={<AddItemsPage />} />
         </Route>
       </Routes>

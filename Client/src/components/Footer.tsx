@@ -4,7 +4,6 @@ import { NavLink, useLocation } from 'react-router';
 import { NavigationItems } from '../types/NavigationItems';
 
 const footerItems = NavigationItems.filter((item) => item.showInFooter);
-console.log(footerItems)
 export const Footer: React.FC = () => {
   const location = useLocation();
 

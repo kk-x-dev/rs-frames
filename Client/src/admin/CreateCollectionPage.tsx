@@ -6,8 +6,9 @@ import { CreateSlug } from '../utils/CreateSlug';
 
 interface CollectionPayload {
   title: string;
-  slug: string;
+  slug?: string;
   imageUrl: string;
+  isActive: boolean
 }
 
 export const CreateCollectionPage: React.FC = () => {
@@ -106,21 +107,29 @@ export const CreateCollectionPage: React.FC = () => {
     setIsSaving(true);
     const payload: CollectionPayload = {
       title: trimmedTitle,
-      slug: generatedSlug,
       imageUrl: uploadedImageUrl,
+      isActive: true
     };
 
     try {
       const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
-      await axios.post(`${apiBaseUrl}/collections`, payload);
+      const response = await axios.post(`${apiBaseUrl}/collections`, payload);
+      const body = response.data;
+      if (!body.ok) {
+        toast.error(body.error || "Failed to save collection.");
+        return;
+      }
+      toast.success("Collection saved successfully!");
 
-      toast.success('Collection saved successfully!');
       // Reset entire form
-      setTitle('');
+      setTitle("");
       handleRemoveImage();
     } catch (error: any) {
-      console.error('Save Collection Error:', error);
-      const errMsg = error.response?.data?.message || 'Failed to save collection.';
+      console.error("Save Collection Error:", error);
+      const errMsg =
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to save collection.";
       toast.error(errMsg);
     } finally {
       setIsSaving(false);
