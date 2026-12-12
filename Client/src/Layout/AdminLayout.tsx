@@ -29,12 +29,12 @@ export default function AdminLayout() {
               Collection
             </NavLink>
             <NavLink
-              to="/admin/add-items"
+              to="/admin/add-frames"
               className={({ isActive }) =>
                 `btn btn-sm ${isActive ? 'btn-primary' : 'btn-ghost'}`
               }
             >
-              Add Items
+              Add Frames
             </NavLink>
           </nav>
         )}

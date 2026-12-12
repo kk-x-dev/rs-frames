@@ -1,10 +1,13 @@
 import { lazy, Suspense } from "react";
 
-import {StorefrontLayout} from "./Layout/StorefrontLayout";
+import { StorefrontLayout } from "./Layout/StorefrontLayout";
 import { HomePage } from "./pages/HomePage";
 import { useScrollToHash } from "./hook/useScrollToHash";
 import { Route, Routes } from "react-router";
 import EditCollectionPage from "./admin/EditCollectionPage";
+import { CreateFrameItemPage } from "./admin/CreateFrameItemPage";
+import ManageCollection from "./admin/ManageCollection";
+import EditFramePage from "./admin/EditFramePage";
 
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
@@ -38,7 +41,7 @@ function App() {
         <Route element={<StorefrontLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/collection" element={<CollectionPage />} />
-          <Route path="/all-frames" element={<AllFramesPage/>} />
+          <Route path="/all-frames" element={<AllFramesPage />} />
           <Route path="/our-story" element={<OurStoryPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/tt" element={<TestToast />} />
@@ -50,6 +53,9 @@ function App() {
           <Route path="collection" element={<AdminCollectionPage />} />
           <Route path="collection/add-collection" element={<CreateCollection />} />
           <Route path="collection/edit-collection/:id" element={<EditCollectionPage />} />
+          <Route path="collection/manage-collection/:id" element={<ManageCollection />} />
+          <Route path="collection/manage-collection/:id/add-frames" element={<CreateFrameItemPage />} />
+          <Route path="collection/manage-collection/:id/edit-frame/:frameId" element={<EditFramePage />} />
           <Route path="add-items" element={<AddItemsPage />} />
         </Route>
       </Routes>

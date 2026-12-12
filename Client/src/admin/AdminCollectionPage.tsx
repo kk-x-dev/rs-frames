@@ -116,33 +116,44 @@ export const AdminCollectionPage = () => {
                 />
               </figure>
 
-              {/* Card Body: Title & Edit / Delete Actions */}
+              {/* Card Body: Title & Actions */}
               <div className="card-body items-center p-4 text-center sm:p-5">
                 <h3 className="card-title line-clamp-1 text-base font-bold text-base-content sm:text-lg">
                   {item.title}
                 </h3>
 
-                <div className="card-actions mt-3 grid w-full grid-cols-2 gap-2">
-                  {/* Edit Action */}
+                <div className="card-actions mt-3 flex w-full flex-col gap-2">
+                  {/* Add Frame Item Action */}
                   <NavLink
-                    to={`edit-collection/${item.id}`}
-                    className="btn btn-outline btn-sm gap-1.5"
-                    aria-label={`Edit ${item.title}`}
+                    to={`manage-collection/${item.id}`}
+                    className="btn btn-primary btn-sm w-full gap-1.5"
+                    aria-label={`Add item to ${item.title}`}
                   >
-                    <FaEdit className="h-4 w-4" />
-                    <span>Edit</span>
+                    <FaPlus className="h-3.5 w-3.5" />
+                    <span>Manage Collection</span>
                   </NavLink>
 
-                  {/* Delete Action */}
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item.id, item.title)}
-                    className="btn btn-outline btn-error btn-sm gap-1.5"
-                    aria-label={`Delete ${item.title}`}
-                  >
-                    <FaTrashAlt className="h-4 w-4" />
-                    <span>Delete</span>
-                  </button>
+                  {/* Edit & Delete Row */}
+                  <div className="grid w-full grid-cols-2 gap-2">
+                    <NavLink
+                      to={`edit-collection/${item.id}`}
+                      className="btn btn-outline btn-sm gap-1.5"
+                      aria-label={`Edit ${item.title}`}
+                    >
+                      <FaEdit className="h-4 w-4" />
+                      <span>Edit</span>
+                    </NavLink>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id, item.title)}
+                      className="btn btn-outline btn-error btn-sm gap-1.5"
+                      aria-label={`Delete ${item.title}`}
+                    >
+                      <FaTrashAlt className="h-4 w-4" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

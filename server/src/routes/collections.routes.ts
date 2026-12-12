@@ -5,6 +5,7 @@ import { createCollection, deleteCollection, getCollectionById, getCollections, 
 const router = Router();
 
 router.post("/", createCollection);
+router.post("/", createCollection);
 router.get("/", getCollections);
 router.get("/:id", getCollectionById);
 router.put("/:id", updateCollection);
