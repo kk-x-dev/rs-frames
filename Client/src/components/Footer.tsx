@@ -57,11 +57,8 @@ export const Footer: React.FC = () => {
               <img
                 src="/logo.png"
                 alt="Riddhi Siddhi Frames Logo"
-                className="h-12 w-auto object-contain"
+                className="h-30 w-auto object-contain"
               />
-              <span className="text-xl font-bold tracking-tight text-primary">
-                Riddhi Siddhi Frames
-              </span>
             </NavLink>
             <p className="text-md leading-relaxed text-accent font-semibold max-w-sm">
               श्रद्धा, प्रेरणा आणि आपुलकीचा सुंदर संगम.

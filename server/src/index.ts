@@ -6,8 +6,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cors from 'cors';
 import connectDB, { getDb } from './config/db.js';
 import collectionsRouter from './routes/collections.routes.js';
-import frameItemsRouter from './routes/frameItems.routes.js';
-
+import collectioFrameItemsRouter from './routes/collection.frameItems.routes.js';
+import itemsRouter from './routes/frameitems.routes.js'
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -32,8 +32,8 @@ app.get('/api/health', (req: Request, res: Response) => {
 });
 
 app.use("/api/collections", collectionsRouter);
-app.use("/api/collections/:collectionId/frame-items", frameItemsRouter);
-// app.use("/api/frame-items", frameItemsRouter);
+app.use("/api/collections/:collectionId/frame-items", collectioFrameItemsRouter);
+app.use("/api/items", itemsRouter);
 
 
 async function startServer() {

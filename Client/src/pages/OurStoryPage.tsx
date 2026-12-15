@@ -84,7 +84,7 @@ export const OurStoryPage: React.FC = () => {
             आमची छोटीशी गोष्ट...
           </h2>
 
-          <p className="mt-5 leading-relaxed font-semibold text-accent text-lg lg:max-w-xl">
+          <h3 className="mt-5 leading-relaxed font-semibold text-accent text-lg lg:max-w-xl">
             <p className="mb-4">
               प्रत्येक घरात काही गोष्टी खास असतात. कोणासाठी देवघरातील गणपती बाप्पा, कोणासाठी महादेव, तर कोणासाठी छत्रपती शिवाजी महाराजांची प्रतिमा म्हणजे अभिमान आणि प्रेरणेचं प्रतीक.
             </p>
@@ -96,7 +96,7 @@ export const OurStoryPage: React.FC = () => {
             </p>
             <p className="mb-4">
               तुम्ही स्वतःसाठी फ्रेम निवडत असाल किंवा आपल्या प्रिय व्यक्तीला भेट देण्यासाठी शोधत असाल, तुमच्या आवडीची फ्रेम शोधण्यात आम्हाला आनंदच होईल.
-            </p>          </p>
+            </p>          </h3>
 
           <div className="mt-6">
             <span className="inline-block rounded-lg border border-primary/30 bg-base-200 font-semibold px-4 py-2 tracking-wide text-primary text-lg">

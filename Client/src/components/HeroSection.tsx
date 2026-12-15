@@ -45,26 +45,27 @@ export const HeroSection = () => {
   return (
     <section
       id="home"
-      className="relative hero bg-[url('/banner.jpg')] bg-cover bg-center bg-no-repeat min-h-[85vh] w-full  overflow-hidden"
+      className="relative hero bg-[url('/banner.jpg')] bg-cover bg-center bg-no-repeat min-h-[85vh] w-full overflow-x-clip"
     >
       <div className="absolute inset-0 bg-black/20" />
-      <div className="hero-content p-0 w-full flex-col gap-10 lg:flex-row lg:justify-between py-12 px-4 md:px-8">
+      <div className="hero-content p-0 w-full max-w-full min-w-0 flex-col gap-8 lg:gap-10 lg:flex-row lg:items-center lg:justify-between py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
 
         {/* Left Side: Text & CTA Buttons */}
-        <div className="flex-1 text-center lg:text-left">
-          <h1 className="text-4xl font-tillana font-bold tracking-tight text-accent drop-shadow-[1.5px_1.5px_0_#292016] drop-shadow-[-1.5px_-1.5px_0_#292016] drop-shadow-[1.5px_-1.5px_0_#292016] drop-shadow-[-1.5px_1.5px_0_#713F12] sm:text-5xl lg:text-6xl">
+        <div className="w-full min-w-0 flex-1 text-center lg:text-left">
+          <h1 className="text-2xl sm:text-4xl lg:text-6xl font-tillana font-bold tracking-tight leading-snug text-accent drop-shadow-[1.5px_1.5px_0_#292016] drop-shadow-[-1.5px_-1.5px_0_#292016] drop-shadow-[1.5px_-1.5px_0_#292016] drop-shadow-[-1.5px_-1.5px_0_#713F12]">
             काही प्रतिमा फक्त दिसत नाहीत, त्या मनात वसतात!
           </h1>
 
-
-
-          <p className="py-6 text-white font-semibold text-lg lg:max-w-xl">
+          <p className="py-4 sm:py-6 mx-auto lg:mx-0 text-white font-semibold text-sm sm:text-base lg:text-lg max-w-xl">
             आपल्या श्रद्धेच्या, भक्तीच्या आणि प्रेरणेच्या भावना जपणाऱ्या सुंदर फ्रेम्स. आपल्या घराला द्या एक खास आध्यात्मिक स्पर्श.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full">
             {/* Navigate to /all-frames */}
-            <NavLink to="/all-frames" className="btn bg-black text-white btn-lg border-none shadow-none">
+            <NavLink
+              to="/all-frames"
+              className="btn bg-black text-white btn-md sm:btn-lg w-full sm:w-auto border-none shadow-none"
+            >
               View All Frames
             </NavLink>
 
@@ -73,17 +74,17 @@ export const HeroSection = () => {
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn bg-green-500 text-white btn-lg gap-2 border-none shadow-none"
+              className="btn bg-green-500 text-white btn-md sm:btn-lg w-full sm:w-auto gap-2 border-none shadow-none"
             >
-              <FaWhatsapp className="font-bold text-2xl" />
-              Talk to Us
+              <FaWhatsapp className="font-bold text-xl sm:text-2xl shrink-0" />
+              <span>Talk to Us</span>
             </a>
           </div>
         </div>
 
-        {/* Right Side: Auto Image Carousel */}
-        <div className="aspect-square h-100 sm:h-[450px]">
-          <div className="relative overflow-hidden h-100 sm:h-[450px] rounded-2xl border border-base-300 shadow-xl aspect-square bg-base-100">
+        {/* Right Side: Square Auto Image Carousel with Capped Width */}
+        <div className="w-full min-w-0 max-w-[360px] sm:max-w-[420px] lg:max-w-md mx-auto lg:mx-0 shrink-0">
+          <div className="relative w-full aspect-square overflow-hidden rounded-2xl border border-base-300 bg-base-200 shadow-xl">
             {/* Sliding Track */}
             <div
               className="flex h-full w-full transition-transform duration-700 ease-in-out"

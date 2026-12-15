@@ -1,11 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 import { FaPlus, FaEdit, FaTrashAlt, FaArrowLeft } from 'react-icons/fa';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 
 interface FrameItem {
   id: string;
   title: string;
   image: string;
+}
+
+interface ApiFrameItem {
+  _id?: string;
+  id?: string;
+  title: string;
+  imageUrl?: string;
+  image?: string;
 }
 
 const COLLECTION_NAMES: Record<string, string> = {
@@ -37,17 +47,81 @@ const INITIAL_FRAMES: FrameItem[] = [
   },
 ];
 
-export const ManageCollection = () => {
-  const { id } = useParams<{ id: string }>();
+export const ManageCollectionPage = () => {
+  const { id ,collectionId} = useParams<{ id: string , collectionId:string }>();
+  const [collectionName, setCollectionName] = useState<string>(
+    (id && COLLECTION_NAMES[id]) || `Collection #${id ?? 'Unknown'}`
+  );
   const [frames, setFrames] = useState<FrameItem[]>(INITIAL_FRAMES);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const collectionName = (id && COLLECTION_NAMES[id]) || `Collection #${id ?? 'Unknown'}`;
+  useEffect(() => {
+    const fetchCollectionWithFrames = async () => {
+      if (!id) {
+        toast.error('Collection ID is missing in URL.');
+        setIsLoading(false);
+        return;
+      }
 
-  const handleDelete = (frameId: string, title: string) => {
+      setIsLoading(true);
+      try {
+        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        const res = await axios.get(`${apiBaseUrl}/collections/${id}`);
+
+        if (!res.data?.ok) {
+          toast.error(res.data?.error || 'Failed to load collection.');
+          return;
+        }
+
+        const data = res.data.data;
+        setCollectionName(data?.title || `Collection #${id}`);
+
+        const items: ApiFrameItem[] = Array.isArray(data?.items) ? data.items : [];
+        setFrames(
+          items.map((item) => ({
+            id: String(item._id ?? item.id ?? ''),
+            title: item.title,
+            image: item.imageUrl ?? item.image ?? '',
+          }))
+        );
+      } catch (error: any) {
+        console.error('Fetch Collection Error:', error);
+        toast.error(
+          error.response?.data?.error || error.message || 'Failed to load collection.'
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCollectionWithFrames();
+  }, [id]);
+
+  const handleDelete = async (frameId: string, title: string) => {
     const confirmed = window.confirm(`Are you sure you want to delete "${title}"?`);
     if (!confirmed) return;
 
-    setFrames((prev) => prev.filter((item) => item.id !== frameId));
+    setDeletingId(frameId);
+    try {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      const res = await axios.delete(`${apiBaseUrl}/collections/${collectionId}/frame-items/${frameId}`);
+
+      if (!res.data?.ok) {
+        toast.error(res.data?.error || 'Failed to delete frame item.');
+        return;
+      }
+
+      setFrames((prev) => prev.filter((item) => item.id !== frameId));
+      toast.success(res.data?.data?.message || `"${title}" deleted successfully!`);
+    } catch (error: any) {
+      console.error('Delete Frame Item Error:', error);
+      toast.error(
+        error.response?.data?.error || error.message || 'Failed to delete frame item.'
+      );
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -80,8 +154,13 @@ export const ManageCollection = () => {
         </div>
       </div>
 
-      {/* Empty State */}
-      {frames.length === 0 ? (
+      {/* Loading / Empty / Frames Grid */}
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-16">
+          <span className="loading loading-spinner loading-lg text-primary"></span>
+          <p className="text-sm text-base-content/70">Loading frames...</p>
+        </div>
+      ) : frames.length === 0 ? (
         <div className="rounded-box border border-dashed border-base-300 py-16 text-center">
           <p className="text-base-content/70">No frames found in this collection.</p>
           <NavLink to="add-frames" className="btn btn-primary btn-sm mt-4 gap-2">
@@ -126,11 +205,16 @@ export const ManageCollection = () => {
                   <button
                     type="button"
                     onClick={() => handleDelete(frame.id, frame.title)}
+                    disabled={deletingId === frame.id}
                     className="btn btn-outline btn-error btn-sm gap-1.5"
                     aria-label={`Delete ${frame.title}`}
                   >
-                    <FaTrashAlt className="h-4 w-4" />
-                    <span>Delete</span>
+                    {deletingId === frame.id ? (
+                      <span className="loading loading-spinner loading-xs"></span>
+                    ) : (
+                      <FaTrashAlt className="h-4 w-4" />
+                    )}
+                    <span>{deletingId === frame.id ? 'Deleting...' : 'Delete'}</span>
                   </button>
                 </div>
               </div>
@@ -142,4 +226,4 @@ export const ManageCollection = () => {
   );
 };
 
-export default ManageCollection;
+export default ManageCollectionPage;

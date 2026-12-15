@@ -7,9 +7,9 @@ import {
 import { FaSearch } from "react-icons/fa";
 import { NavigationItems } from "../types/NavigationItems";
 
-const headerItems = NavigationItems.filter((item)=>item.showInHeader)
+const headerItems = NavigationItems.filter((item) => item.showInHeader)
 
-export const  Navbar = () => {
+export const Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const closeMenu = () => setIsMobileMenuOpen(false);
@@ -22,9 +22,13 @@ export const  Navbar = () => {
                     <NavLink
                         to="/"
                         onClick={closeMenu}
-                        className="text-xl font-bold text-primary"
+                        className="inline-flex items-center"
                     >
-                        MyStore
+                        <img
+                            src="/logo.png"
+                            alt="Riddhi Siddhi Frames"
+                            className="h-18 w-auto object-contain"
+                        />
                     </NavLink>
                 </div>
 

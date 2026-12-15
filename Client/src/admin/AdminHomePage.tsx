@@ -10,7 +10,7 @@ export const  AdminHomePage=()=> {
         <NavLink to="/admin/collection" className="btn btn-primary btn-lg">
           Collection
         </NavLink>
-        <NavLink to="/admin/add-items" className="btn btn-secondary btn-lg">
+        <NavLink to="/admin/manage-items" className="btn btn-secondary btn-lg">
           Add Items
         </NavLink>
       </div>

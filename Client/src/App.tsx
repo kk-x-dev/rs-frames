@@ -5,9 +5,12 @@ import { HomePage } from "./pages/HomePage";
 import { useScrollToHash } from "./hook/useScrollToHash";
 import { Route, Routes } from "react-router";
 import EditCollectionPage from "./admin/EditCollectionPage";
-import { CreateFrameItemPage } from "./admin/CreateFrameItemPage";
-import ManageCollection from "./admin/ManageCollection";
-import EditFramePage from "./admin/EditFramePage";
+import ManageCollection from "./admin/ManageCollectionPage";
+import EditFrameItemPage from "./admin/EditCollectionFrameItemPage";
+import MangeItemsPage from "./admin/ManageItemsPage";
+import { CreateCollectionFrameItemPage } from "./admin/CreateCollectionFrameItemPage";
+import { CreateItemPage } from "./admin/CreateItemPage";
+import EditItemPage from "./admin/EditItemPage";
 
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
@@ -21,7 +24,6 @@ const AdminLayout = lazy(() => import("./Layout/AdminLayout"));
 const AdminHomePage = lazy(() => import("./admin/AdminHomePage"));
 const AdminCollectionPage = lazy(() => import("./admin/AdminCollectionPage"));
 const CreateCollection = lazy(() => import("./admin/CreateCollectionPage"));
-const AddItemsPage = lazy(() => import("./admin/AddItemsPage"));
 
 
 
@@ -54,9 +56,11 @@ function App() {
           <Route path="collection/add-collection" element={<CreateCollection />} />
           <Route path="collection/edit-collection/:id" element={<EditCollectionPage />} />
           <Route path="collection/manage-collection/:id" element={<ManageCollection />} />
-          <Route path="collection/manage-collection/:id/add-frames" element={<CreateFrameItemPage />} />
-          <Route path="collection/manage-collection/:id/edit-frame/:frameId" element={<EditFramePage />} />
-          <Route path="add-items" element={<AddItemsPage />} />
+          <Route path="collection/manage-collection/:id/add-frames" element={<CreateCollectionFrameItemPage />} />
+          <Route path="collection/manage-collection/:id/edit-frame/:frameId" element={<EditFrameItemPage />} />
+          <Route path="manage-items" element={<MangeItemsPage />} />
+          <Route path="manage-items/add-item/" element={<CreateItemPage />} />
+          <Route path="manage-items/edit-item/:id" element={<EditItemPage />} />
         </Route>
       </Routes>
     </Suspense>

@@ -1,11 +1,6 @@
 import { Router } from "express";
-import {
-  createFrameItem,
-  deleteFrameItem,
-  getFrameItemById,
-  getFrameItems,
-  updateFrameItem,
-} from "../controllers/frameItems.Controller.js";
+import { createFrameItem, getFrameItems ,getFrameItemById , deleteFrameItem ,updateFrameItem } from "../controllers/frameItems.controller.js";
+
 
 const router = Router({ mergeParams: true });
 

@@ -1,12 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import { FaPlus, FaEdit, FaTrashAlt } from 'react-icons/fa';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 
 interface CollectionItem {
   id: string;
   title: string;
   slug: string;
   image: string;
+}
+
+interface ApiCollection {
+  _id?: string;
+  id?: string;
+  title: string;
+  slug: string;
+  imageUrl?: string;
+  image?: string;
 }
 
 // Replace with your API / state data
@@ -63,13 +74,67 @@ const INITIAL_COLLECTIONS: CollectionItem[] = [
 
 export const AdminCollectionPage = () => {
   const [collections, setCollections] = useState<CollectionItem[]>(INITIAL_COLLECTIONS);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleDelete = (id: string, title: string) => {
+  useEffect(() => {
+    const fetchCollections = async () => {
+      setIsLoading(true);
+      try {
+        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        const res = await axios.get(`${apiBaseUrl}/collections`);
+
+        if (!res.data?.ok) {
+          toast.error(res.data?.error || 'Failed to load collections.');
+          return;
+        }
+
+        const list: ApiCollection[] = Array.isArray(res.data.data) ? res.data.data : [];
+        setCollections(
+          list.map((item) => ({
+            id: String(item._id ?? item.id ?? ''),
+            title: item.title,
+            slug: item.slug,
+            image: item.imageUrl ?? item.image ?? '',
+          }))
+        );
+      } catch (error: any) {
+        console.error('Fetch Collections Error:', error);
+        toast.error(
+          error.response?.data?.error || error.message || 'Failed to load collections.'
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCollections();
+  }, []);
+
+  const handleDelete = async (id: string, title: string) => {
     const confirmed = window.confirm(`Are you sure you want to delete "${title}"?`);
     if (!confirmed) return;
 
-    // TODO: Call your delete API here
-    setCollections((prev) => prev.filter((item) => item.id !== id));
+    setDeletingId(id);
+    try {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      const res = await axios.delete(`${apiBaseUrl}/collections/${id}`);
+
+      if (!res.data?.ok) {
+        toast.error(res.data?.error || 'Failed to delete collection.');
+        return;
+      }
+
+      setCollections((prev) => prev.filter((item) => item.id !== id));
+      toast.success(res.data?.data?.message || `"${title}" deleted successfully!`);
+    } catch (error: any) {
+      console.error('Delete Collection Error:', error);
+      toast.error(
+        error.response?.data?.error || error.message || 'Failed to delete collection.'
+      );
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -89,11 +154,16 @@ export const AdminCollectionPage = () => {
         </NavLink>
       </div>
 
-      {/* Empty State */}
-      {collections.length === 0 ? (
+      {/* Loading State */}
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-16">
+          <span className="loading loading-spinner loading-lg text-primary"></span>
+          <p className="text-sm text-base-content/70">Loading collections...</p>
+        </div>
+      ) : collections.length === 0 ? (
         <div className="rounded-box border border-dashed border-base-300 py-16 text-center">
           <p className="text-base-content/70">No collections found.</p>
-          <NavLink to="../add-collection" className="btn btn-primary btn-sm mt-4 gap-2">
+          <NavLink to="add-collection" className="btn btn-primary btn-sm mt-4 gap-2">
             <FaPlus className="h-4 w-4" />
             Create Your First Collection
           </NavLink>
@@ -147,11 +217,16 @@ export const AdminCollectionPage = () => {
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id, item.title)}
+                      disabled={deletingId === item.id}
                       className="btn btn-outline btn-error btn-sm gap-1.5"
                       aria-label={`Delete ${item.title}`}
                     >
-                      <FaTrashAlt className="h-4 w-4" />
-                      <span>Delete</span>
+                      {deletingId === item.id ? (
+                        <span className="loading loading-spinner loading-xs"></span>
+                      ) : (
+                        <FaTrashAlt className="h-4 w-4" />
+                      )}
+                      <span>{deletingId === item.id ? 'Deleting...' : 'Delete'}</span>
                     </button>
                   </div>
                 </div>

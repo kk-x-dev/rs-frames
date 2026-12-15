@@ -10,6 +10,7 @@ import {
   FiArrowLeft,
 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 
 type SizeUnit = 'in' | 'cm' | 'mm';
 
@@ -20,7 +21,8 @@ interface FrameDimensions {
 }
 
 interface FrameData {
-  id: string;
+  _id?: string;
+  id?: string;
   title: string;
   imageUrl: string;
   price: number;
@@ -28,7 +30,15 @@ interface FrameData {
   isActive: boolean;
 }
 
-const DUMMY_FRAMES: Record<string, FrameData> = {
+interface UpdateFramePayload {
+  title: string;
+  imageUrl: string;
+  price: number;
+  size: FrameDimensions;
+  isActive: boolean;
+}
+
+export const DUMMY_FRAMES: Record<string, FrameData> = {
   f1: {
     id: 'f1',
     title: 'Oak Classic 8x10',
@@ -55,53 +65,87 @@ const DUMMY_FRAMES: Record<string, FrameData> = {
   },
 };
 
-const EditFramePage: React.FC = () => {
-  const { frameId } = useParams<{ id: string; frameId: string }>();
+const EditCollectionFrameItemPage: React.FC = () => {
+  const { id:collectionId ,frameId } = useParams<{ id: string; frameId: string }>();
   const navigate = useNavigate();
 
-  const initialFrame: FrameData = (frameId && DUMMY_FRAMES[frameId]) || {
-    id: frameId || 'f1',
-    title: 'Oak Classic 8x10',
-    imageUrl: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
-    price: 499,
-    size: { height: 10, width: 8, unit: 'in' },
-    isActive: true,
-  };
+  // Initial Fetch States
+  const [isLoadingInitial, setIsLoadingInitial] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Form & File States
-  const [initialData, setInitialData] = useState<FrameData>(initialFrame);
-  const [title, setTitle] = useState<string>(initialFrame.title);
-  const [price, setPrice] = useState<string>(String(initialFrame.price));
-  const [height, setHeight] = useState<string>(String(initialFrame.size.height));
-  const [width, setWidth] = useState<string>(String(initialFrame.size.width));
-  const [unit, setUnit] = useState<SizeUnit>(initialFrame.size.unit ?? 'in');
-  const [isActive, setIsActive] = useState<boolean>(initialFrame.isActive);
+  const [initialData, setInitialData] = useState<FrameData | null>(null);
+  const [title, setTitle] = useState<string>('');
+  const [price, setPrice] = useState<string>('');
+  const [height, setHeight] = useState<string>('');
+  const [width, setWidth] = useState<string>('');
+  const [unit, setUnit] = useState<SizeUnit>('in');
+  const [isActive, setIsActive] = useState<boolean>(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(initialFrame.imageUrl);
-  const [uploadedImageUrl, setUploadedImageUrl] = useState<string>(initialFrame.imageUrl);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string>('');
+
+  // Execution Flow States
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Sync dummy frame if route param changes
+  // Fetch existing frame item on mount
   useEffect(() => {
-    const next = (frameId && DUMMY_FRAMES[frameId]) || {
-      id: frameId || 'f1',
-      title: 'Oak Classic 8x10',
-      imageUrl: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
-      price: 499,
-      size: { height: 10, width: 8, unit: 'in' as SizeUnit },
-      isActive: true,
+    let ignore = false;
+
+    const fetchFrameItem = async () => {
+      if (!frameId) {
+        setLoadError('Frame item ID is missing in URL.');
+        setIsLoadingInitial(false);
+        return;
+      }
+
+      setIsLoadingInitial(true);
+      setLoadError(null);
+      try {
+        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        const res = await axios.get(`${apiBaseUrl}/collections/${collectionId}/frame-items/${frameId}`);
+        if (ignore) return;
+
+        if (!res.data?.ok) {
+          const msg = res.data?.error || 'Failed to load frame item details.';
+          setLoadError(msg);
+          toast.error(msg);
+          return;
+        }
+
+        const frame: FrameData = res.data.data;
+        setInitialData(frame);
+        setTitle(frame.title || '');
+        setPrice(String(frame.price ?? ''));
+        setHeight(String(frame.size?.height ?? ''));
+        setWidth(String(frame.size?.width ?? ''));
+        setUnit(frame.size?.unit ?? 'in');
+        setIsActive(frame.isActive ?? true);
+        setUploadedImageUrl(frame.imageUrl || '');
+        setPreviewUrl(frame.imageUrl || null);
+        setSelectedFile(null);
+      } catch (error: any) {
+        if (ignore) return;
+        console.error('Fetch Frame Item Error:', error);
+        const msg =
+          error.response?.data?.error || error.message || 'Failed to load frame item details.';
+        setLoadError(msg);
+        toast.error(msg);
+      } finally {
+        if (!ignore) {
+          setIsLoadingInitial(false);
+        }
+      }
     };
-    setInitialData(next);
-    setTitle(next.title);
-    setPrice(String(next.price));
-    setHeight(String(next.size.height));
-    setWidth(String(next.size.width));
-    setUnit(next.size.unit ?? 'in');
-    setIsActive(next.isActive);
-    setUploadedImageUrl(next.imageUrl);
-    setPreviewUrl(next.imageUrl);
-    setSelectedFile(null);
+
+    fetchFrameItem();
+
+    return () => {
+      ignore = true;
+    };
   }, [frameId]);
 
   // Cleanup blob object URLs only
@@ -134,23 +178,30 @@ const EditFramePage: React.FC = () => {
     isPriceValid &&
     isSizeValid &&
     hasNewFileSelected &&
-    !uploadedImageUrl;
+    !uploadedImageUrl &&
+    !isUploading &&
+    !isSaving;
 
   const hasChanges =
-    trimmedTitle !== initialData.title.trim() ||
-    parsedPrice !== initialData.price ||
-    parsedHeight !== initialData.size.height ||
-    parsedWidth !== initialData.size.width ||
-    unit !== (initialData.size.unit ?? 'in') ||
-    uploadedImageUrl !== initialData.imageUrl ||
-    isActive !== initialData.isActive;
+    initialData !== null &&
+    (trimmedTitle !== (initialData.title ?? '').trim() ||
+      parsedPrice !== initialData.price ||
+      parsedHeight !== initialData.size?.height ||
+      parsedWidth !== initialData.size?.width ||
+      unit !== (initialData.size?.unit ?? 'in') ||
+      uploadedImageUrl !== initialData.imageUrl ||
+      isActive !== initialData.isActive);
 
   const canSave =
     trimmedTitle.length >= 3 &&
     isPriceValid &&
     isSizeValid &&
     Boolean(uploadedImageUrl) &&
+    !isUploading &&
+    !isSaving &&
     hasChanges;
+
+  const isBusy = isUploading || isSaving;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -187,20 +238,45 @@ const EditFramePage: React.FC = () => {
     }
   };
 
-  // Step 1: Dummy Image Upload Step
-  const handleImageUpload = () => {
-    if (!selectedFile || !canUpload || !previewUrl) return;
-    setUploadedImageUrl(previewUrl);
-    toast.success('Frame image is uploaded, click Update Frame to save');
+  // Step 1: Upload Replacement Image to Cloudinary
+  const handleCloudinaryUpload = async () => {
+    if (!selectedFile || !canUpload) return;
+
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+    if (!cloudName || !uploadPreset) {
+      toast.error('Cloudinary environment variables are missing.');
+      return;
+    }
+
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('upload_preset', uploadPreset);
+
+    try {
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData
+      );
+      setUploadedImageUrl(response.data.secure_url);
+      toast.success('Frame image is uploaded, click Update Frame to save');
+    } catch (error: any) {
+      console.error('Cloudinary Upload Error:', error);
+      toast.error(error.response?.data?.error?.message || 'Failed to upload image.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
-  // Step 2: Dummy Save Step
-  const handleUpdateFrame = (e: React.FormEvent) => {
+  // Step 2: Update Frame Item in MongoDB via Backend API
+  const handleUpdateFrame = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSave) return;
+    if (!canSave || !frameId) return;
 
-    const updated: FrameData = {
-      id: initialData.id,
+    setIsSaving(true);
+    const payload: UpdateFramePayload = {
       title: trimmedTitle,
       imageUrl: uploadedImageUrl,
       price: parsedPrice,
@@ -212,10 +288,52 @@ const EditFramePage: React.FC = () => {
       isActive,
     };
 
-    setInitialData(updated);
-    setSelectedFile(null);
-    toast.success('Frame updated successfully!');
+    try {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      const res = await axios.put(`${apiBaseUrl}/frame-items/${frameId}`, payload);
+
+      if (!res.data?.ok) {
+        toast.error(res.data?.error || 'Failed to update frame item.');
+        return;
+      }
+
+      const updated: FrameData = res.data.data || { ...initialData, ...payload };
+      setInitialData(updated);
+      setUploadedImageUrl(updated.imageUrl);
+      setPreviewUrl(updated.imageUrl);
+      setSelectedFile(null);
+      toast.success('Frame updated successfully!');
+    } catch (error: any) {
+      console.error('Update Frame Item Error:', error);
+      toast.error(
+        error.response?.data?.error || error.message || 'Failed to update frame item.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  if (isLoadingInitial) {
+    return (
+      <div className="max-w-2xl mx-auto px-3 py-12 flex flex-col items-center justify-center gap-3">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+        <p className="text-sm text-base-content/70">Loading frame item...</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-2xl mx-auto px-3 py-6">
+        <div className="alert alert-error shadow-md">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => navigate(-1)} className="btn btn-sm btn-ghost">
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-3 py-4 sm:p-6">
@@ -225,6 +343,7 @@ const EditFramePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
+            disabled={isBusy}
             className="btn btn-ghost btn-sm gap-1.5"
           >
             <FiArrowLeft className="w-4 h-4" />
@@ -248,6 +367,7 @@ const EditFramePage: React.FC = () => {
               className="input input-bordered w-full min-h-11 focus:input-primary text-sm sm:text-base"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              disabled={isBusy}
             />
           </div>
 
@@ -265,6 +385,7 @@ const EditFramePage: React.FC = () => {
               className="input input-bordered w-full min-h-11 focus:input-primary text-sm sm:text-base"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
+              disabled={isBusy}
             />
           </div>
 
@@ -284,6 +405,7 @@ const EditFramePage: React.FC = () => {
                   className="input input-bordered w-full min-h-11 focus:input-primary text-sm sm:text-base"
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}
+                  disabled={isBusy}
                 />
               </div>
 
@@ -299,6 +421,7 @@ const EditFramePage: React.FC = () => {
                   className="input input-bordered w-full min-h-11 focus:input-primary text-sm sm:text-base"
                   value={width}
                   onChange={(e) => setWidth(e.target.value)}
+                  disabled={isBusy}
                 />
               </div>
 
@@ -310,6 +433,7 @@ const EditFramePage: React.FC = () => {
                   className="select select-bordered w-full min-h-11 focus:select-primary text-sm sm:text-base"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value as SizeUnit)}
+                  disabled={isBusy}
                 >
                   <option value="in">Inches (in)</option>
                   <option value="cm">Centimeters (cm)</option>
@@ -333,6 +457,7 @@ const EditFramePage: React.FC = () => {
                 className="toggle toggle-primary"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
+                disabled={isBusy}
               />
             </label>
           </div>
@@ -358,7 +483,7 @@ const EditFramePage: React.FC = () => {
 
             {!previewUrl ? (
               <div
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => !isBusy && fileInputRef.current?.click()}
                 className="border-2 border-dashed border-base-300 hover:border-primary rounded-xl p-7 sm:p-10 flex flex-col items-center justify-center cursor-pointer transition-colors bg-base-200/40 text-center"
               >
                 <FiImage className="w-10 h-10 sm:w-12 sm:h-12 text-base-content/50 mb-2.5" />
@@ -376,6 +501,7 @@ const EditFramePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRemoveImage}
+                    disabled={isBusy}
                     className="btn btn-circle btn-sm btn-error absolute top-3 right-3 shadow-md"
                     title="Remove Image"
                   >
@@ -391,6 +517,7 @@ const EditFramePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleChooseAnotherImage}
+                      disabled={isBusy}
                       className="btn btn-xs btn-outline gap-1.5"
                     >
                       <FiRefreshCw className="w-3.5 h-3.5" />
@@ -408,11 +535,16 @@ const EditFramePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:justify-end">
             <button
               type="button"
-              onClick={handleImageUpload}
+              onClick={handleCloudinaryUpload}
               disabled={!canUpload}
               className="btn btn-secondary w-full sm:w-auto min-h-12 sm:min-h-11 px-5 text-sm font-medium"
             >
-              {isNewFileUploaded ? (
+              {isUploading ? (
+                <>
+                  <span className="loading loading-spinner loading-sm"></span>
+                  Uploading Image...
+                </>
+              ) : isNewFileUploaded ? (
                 <>
                   <FiCheckCircle className="w-5 h-5 shrink-0" />
                   Image Updated
@@ -430,8 +562,17 @@ const EditFramePage: React.FC = () => {
               disabled={!canSave}
               className="btn btn-primary w-full sm:w-auto min-h-12 sm:min-h-11 px-5 text-sm font-medium"
             >
-              <FiSave className="w-5 h-5 shrink-0" />
-              2. Update Frame
+              {isSaving ? (
+                <>
+                  <span className="loading loading-spinner loading-sm"></span>
+                  Updating...
+                </>
+              ) : (
+                <>
+                  <FiSave className="w-5 h-5 shrink-0" />
+                  2. Update Frame
+                </>
+              )}
             </button>
           </div>
         </form>
@@ -440,4 +581,4 @@ const EditFramePage: React.FC = () => {
   );
 };
 
-export default EditFramePage;
+export default EditCollectionFrameItemPage;

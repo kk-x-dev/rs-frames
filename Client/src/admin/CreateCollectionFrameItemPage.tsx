@@ -21,9 +21,9 @@ interface FrameItemPayload {
   isActive: boolean;
 }
 
-export const CreateFrameItemPage: React.FC = () => {
+export const CreateCollectionFrameItemPage: React.FC = () => {
   const { id: collectionId } = useParams<{ id: string }>();
-
+  console.log(" our id from frontend is : ",collectionId)
   // Form & File States
   const [title, setTitle] = useState<string>('');
   const [price, setPrice] = useState<string>('');
@@ -158,7 +158,7 @@ export const CreateFrameItemPage: React.FC = () => {
     try {
       const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
       // Adjust endpoint path if your backend nests items under /collections/:id/items
-      const response = await axios.post(`${apiBaseUrl}/frame-items`, payload);
+      const response = await axios.post(`${apiBaseUrl}/collections/${collectionId}/frame-items`, payload);
       const body = response.data;
       if (!body.ok) {
         toast.error(body.error || 'Failed to save frame item.');
@@ -395,4 +395,4 @@ export const CreateFrameItemPage: React.FC = () => {
   );
 };
 
-export default CreateFrameItemPage;
+export default CreateCollectionFrameItemPage;

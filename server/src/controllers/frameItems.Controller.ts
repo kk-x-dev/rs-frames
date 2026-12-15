@@ -10,17 +10,7 @@ function isValidObjectId(id: string): boolean {
 
 export async function createFrameItem(req: Request, res: Response): Promise<void> {
   try {
-    const { title, imageUrl, price, size, isActive, collectionId: bodyCollectionId } = req.body || {};
-    const collectionId = String(req.params.collectionId || bodyCollectionId || "");
-
-    if (!isValidObjectId(collectionId)) {
-      res.status(400).json({
-        ok: false,
-        data: null,
-        error: "Valid collectionId is required",
-      });
-      return;
-    }
+    const { title, imageUrl, price, size, isActive } = req.body || {}
 
     if (!title || typeof title !== "string" || !title.trim()) {
       res.status(400).json({
@@ -74,20 +64,6 @@ export async function createFrameItem(req: Request, res: Response): Promise<void
     }
 
     const db = getDb();
-    const collectionObjectId = new ObjectId(collectionId);
-
-    const collection = await db
-      .collection<Collection>("collections")
-      .findOne({ _id: collectionObjectId });
-
-    if (!collection) {
-      res.status(404).json({
-        ok: false,
-        data: null,
-        error: "Collection not found",
-      });
-      return;
-    }
 
     const cleanTitle = title.trim();
     const items = db.collection<Item>("items");
@@ -115,7 +91,6 @@ export async function createFrameItem(req: Request, res: Response): Promise<void
         width: size.width,
         ...(size.unit ? { unit: size.unit } : {}),
       },
-      collectionId: collectionObjectId,
       isActive: typeof isActive === "boolean" ? isActive : true,
       createdAt: now,
       updatedAt: now,
@@ -144,7 +119,6 @@ export async function createFrameItem(req: Request, res: Response): Promise<void
       });
       return;
     }
-
     console.error("createFrameItem error:", error);
     res.status(500).json({
       ok: false,
@@ -157,35 +131,10 @@ export async function createFrameItem(req: Request, res: Response): Promise<void
 export async function getFrameItems(req: Request, res: Response): Promise<void> {
   try {
     const db = getDb();
-    const filter: Record<string, unknown> = {};
-
-    const collectionIdParam = req.params.collectionId || req.query.collectionId;
-    if (collectionIdParam) {
-      const collectionId = String(collectionIdParam);
-      if (!isValidObjectId(collectionId)) {
-        res.status(400).json({
-          ok: false,
-          data: null,
-          error: "Invalid collection ID format",
-        });
-        return;
-      }
-      filter.collectionId = new ObjectId(collectionId);
-    }
-
-    if (req.query.active === "true") {
-      filter.isActive = true;
-    } else if (req.query.active === "false") {
-      filter.isActive = false;
-    }
-
-    if (typeof req.query.search === "string" && req.query.search.trim()) {
-      filter.title = { $regex: escapeRegex(req.query.search.trim()), $options: "i" };
-    }
 
     const data = await db
       .collection<Item>("items")
-      .find(filter)
+      .find({})
       .sort({ createdAt: -1 })
       .toArray();
 
