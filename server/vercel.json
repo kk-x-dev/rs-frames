@@ -8,8 +8,8 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/dist/index.js"
+      "src": "/(.*)",
+      "dest": "dist/index.js"
     }
   ]
 }
