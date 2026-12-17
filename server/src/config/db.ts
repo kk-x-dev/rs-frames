@@ -5,6 +5,7 @@ let connectionPromise: Promise<void> | undefined;
 
 const connectDB = async (): Promise<void> => {
   const mongoUri = process.env.MONGO_URI;
+  const mongoDb = process.env.MONGO_DB;
 
   if (!mongoUri) {
     throw new Error("MONGO_URI is not defined in environment variables");
@@ -16,9 +17,11 @@ const connectDB = async (): Promise<void> => {
 
   if (!connectionPromise) {
     connectionPromise = mongoose
-      .connect(mongoUri)
+      .connect(mongoUri, mongoDb ? { dbName: mongoDb } : undefined)
       .then((conn) => {
-        console.log(`MongoDB Connected: ${conn.connection.host}`);
+        console.log(
+          `MongoDB Connected: ${conn.connection.host} (db: ${conn.connection.name})`
+        );
       });
   }
 
