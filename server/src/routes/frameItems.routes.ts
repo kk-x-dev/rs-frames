@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createFrameItem, getFrameItems ,getFrameItemById , deleteFrameItem ,updateFrameItem } from "../controllers/frameItems.controller.js";
+import { createFrameItem, getFrameItems ,getFrameItemById , deleteFrameItem ,updateFrameItem } from "../controllers/frameItems.Controller.js";
 
 
 const router = Router({ mergeParams: true });

@@ -9,7 +9,7 @@ import cors from 'cors';
 import connectDB, { getDb } from './config/db.js';
 import collectionsRouter from './routes/collections.routes.js';
 import collectioFrameItemsRouter from './routes/collection.frameItems.routes.js';
-import itemsRouter from './routes/frameitems.routes.js';
+import itemsRouter from './routes/frameItems.routes.js';
 
 const isLocal = process.env.NODE_ENV === 'local';
 const app = express();
