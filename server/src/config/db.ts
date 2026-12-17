@@ -1,19 +1,34 @@
 import mongoose from "mongoose";
 import type { Db } from "mongodb";
 
+let connectionPromise: Promise<void> | undefined;
+
 const connectDB = async (): Promise<void> => {
+  const mongoUri = process.env.MONGO_URI;
+
+  if (!mongoUri) {
+    throw new Error("MONGO_URI is not defined in environment variables");
+  }
+
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(mongoUri)
+      .then((conn) => {
+        console.log(`MongoDB Connected: ${conn.connection.host}`);
+      });
+  }
+
   try {
-    const mongoUri = process.env.MONGO_URI;
-
-    if (!mongoUri) {
-      throw new Error("MONGO_URI is not defined in environment variables");
-    }
-
-    const conn = await mongoose.connect(mongoUri);
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    await connectionPromise;
+    connectionPromise = undefined;
   } catch (error) {
+    connectionPromise = undefined;
     console.error("MongoDB connection error:", error);
-    process.exit(1);
+    throw error;
   }
 };
 
