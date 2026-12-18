@@ -6,7 +6,8 @@ import type { AdminModel } from "../types/admin.js";
 const COOKIE_NAME = "admin_token";
 const TOKEN_ISSUER = "rs-frames";
 const TOKEN_AUDIENCE = "rs-frames-admin";
-const TOKEN_LIFETIME_SECONDS = 60 * 60;
+// 10days
+const TOKEN_LIFETIME_SECONDS = Number(process.env.TOKEN_EXPIRE_VAL) || 10 * 24 * 60 * 60 ;
 
 let adminProfilePromise: Promise<AdminModel> | undefined;
 
@@ -72,6 +73,7 @@ export async function loginAdmin(
       {
         algorithm: "HS256",
         audience: TOKEN_AUDIENCE,
+        // 10 days
         expiresIn: TOKEN_LIFETIME_SECONDS,
         issuer: TOKEN_ISSUER,
         subject: profile.username,
