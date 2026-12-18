@@ -23,6 +23,9 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   credentials: true // Set to true if you send cookies or Authorization headers
 }));
+
+app.options('*', cors());
+
 app.use(express.json());
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
