@@ -15,7 +15,14 @@ const isLocal = process.env.NODE_ENV === 'local';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(cors({
+  origin: [
+    'https://rs-frames.vercel.app', // No trailing slash!
+    'http://localhost:5173'         // Keep for local development
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true // Set to true if you send cookies or Authorization headers
+}));
 app.use(express.json());
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
