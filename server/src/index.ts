@@ -24,7 +24,7 @@ app.use(cors({
   credentials: true // Set to true if you send cookies or Authorization headers
 }));
 
-app.options('*', cors());
+// app.options('*', cors());
 
 app.use(express.json());
 
