@@ -21,12 +21,16 @@ interface ApiCollection {
 export const CollectionPage: React.FC = () => {
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-
   useEffect(() => {
     const fetchCollections = async () => {
       setIsLoading(true);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/collections`);
 
         if (!res.data?.ok) {

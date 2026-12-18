@@ -81,7 +81,12 @@ export const AdminCollectionPage = () => {
     const fetchCollections = async () => {
       setIsLoading(true);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/collections`);
 
         if (!res.data?.ok) {
@@ -117,7 +122,12 @@ export const AdminCollectionPage = () => {
 
     setDeletingId(id);
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const res = await axios.delete(`${apiBaseUrl}/collections/${id}`);
 
       if (!res.data?.ok) {

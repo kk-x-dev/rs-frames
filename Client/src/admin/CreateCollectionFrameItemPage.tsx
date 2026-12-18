@@ -23,7 +23,7 @@ interface FrameItemPayload {
 
 export const CreateCollectionFrameItemPage: React.FC = () => {
   const { id: collectionId } = useParams<{ id: string }>();
-  console.log(" our id from frontend is : ",collectionId)
+  console.log(" our id from frontend is : ", collectionId)
   // Form & File States
   const [title, setTitle] = useState<string>('');
   const [price, setPrice] = useState<string>('');
@@ -156,7 +156,12 @@ export const CreateCollectionFrameItemPage: React.FC = () => {
     };
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       // Adjust endpoint path if your backend nests items under /collections/:id/items
       const response = await axios.post(`${apiBaseUrl}/collections/${collectionId}/frame-items`, payload);
       const body = response.data;

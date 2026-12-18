@@ -66,7 +66,7 @@ export const DUMMY_FRAMES: Record<string, FrameData> = {
 };
 
 const EditCollectionFrameItemPage: React.FC = () => {
-  const { id:collectionId ,frameId } = useParams<{ id: string; frameId: string }>();
+  const { id: collectionId, frameId } = useParams<{ id: string; frameId: string }>();
   const navigate = useNavigate();
 
   // Initial Fetch States
@@ -105,7 +105,12 @@ const EditCollectionFrameItemPage: React.FC = () => {
       setIsLoadingInitial(true);
       setLoadError(null);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/collections/${collectionId}/frame-items/${frameId}`);
         if (ignore) return;
 
@@ -289,7 +294,12 @@ const EditCollectionFrameItemPage: React.FC = () => {
     };
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const res = await axios.put(`${apiBaseUrl}/frame-items/${frameId}`, payload);
 
       if (!res.data?.ok) {

@@ -48,7 +48,7 @@ const INITIAL_FRAMES: FrameItem[] = [
 ];
 
 export const ManageCollectionPage = () => {
-  const { id ,collectionId} = useParams<{ id: string , collectionId:string }>();
+  const { id, collectionId } = useParams<{ id: string, collectionId: string }>();
   const [collectionName, setCollectionName] = useState<string>(
     (id && COLLECTION_NAMES[id]) || `Collection #${id ?? 'Unknown'}`
   );
@@ -66,7 +66,12 @@ export const ManageCollectionPage = () => {
 
       setIsLoading(true);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/collections/${id}`);
 
         if (!res.data?.ok) {
@@ -104,7 +109,12 @@ export const ManageCollectionPage = () => {
 
     setDeletingId(frameId);
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const res = await axios.delete(`${apiBaseUrl}/collections/${collectionId}/frame-items/${frameId}`);
 
       if (!res.data?.ok) {

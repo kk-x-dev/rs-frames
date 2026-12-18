@@ -78,7 +78,12 @@ const EditItemPage: React.FC = () => {
       setIsLoadingInitial(true);
       setLoadError(null);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/items/${id}`);
         if (ignore) return;
 
@@ -262,7 +267,12 @@ const EditItemPage: React.FC = () => {
     };
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const res = await axios.put(`${apiBaseUrl}/items/${id}`, payload);
 
       if (!res.data?.ok) {

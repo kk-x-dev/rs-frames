@@ -29,7 +29,12 @@ export const ManageItemsPage = () => {
     const fetchItems = async () => {
       setIsLoading(true);
       try {
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        let apiBaseUrl
+        if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+          apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+        } else {
+          apiBaseUrl = 'http://localhost:5000/api'
+        }
         const res = await axios.get(`${apiBaseUrl}/items`);
         if (ignore) return;
 
@@ -72,7 +77,12 @@ export const ManageItemsPage = () => {
 
     setDeletingId(frameId);
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const res = await axios.delete(`${apiBaseUrl}/items/${frameId}`);
 
       if (!res.data?.ok) {

@@ -148,7 +148,12 @@ export const CreateItemPage: React.FC = () => {
     };
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      let apiBaseUrl
+      if (import.meta.env.VITE_DEVELOPEMENT !== 'local') {
+        apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+      } else {
+        apiBaseUrl = 'http://localhost:5000/api'
+      }
       const response = await axios.post(`${apiBaseUrl}/items`, payload);
       const body = response.data;
       if (!body.ok) {
