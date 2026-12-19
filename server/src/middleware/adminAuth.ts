@@ -63,7 +63,11 @@ export async function loginAdmin(
       await bcrypt.compare(password, profile.password);
 
     if (typeof username !== "string" || username !== profile.username || !passwordMatches) {
-      res.status(401).json({ message: "Invalid username or password" });
+      res.status(401).json({
+        ok: false,
+        data: null,
+        error: "Invalid username or password",
+      });
       return;
     }
 
@@ -85,7 +89,11 @@ export async function loginAdmin(
       maxAge: TOKEN_LIFETIME_SECONDS * 1000,
     });
     res.status(200).json({
-      admin: { username: profile.username, role: profile.role },
+      ok: true,
+      data: {
+        admin: { username: profile.username, role: profile.role },
+      },
+      error: null,
     });
   } catch (error) {
     next(error);
@@ -100,7 +108,11 @@ export async function requireAdmin(
   try {
     const token = req.cookies?.[COOKIE_NAME];
     if (typeof token !== "string") {
-      res.status(401).json({ message: "Admin authentication required" });
+      res.status(401).json({
+        ok: false,
+        data: null,
+        error: "Admin authentication required",
+      });
       return;
     }
 
@@ -112,7 +124,11 @@ export async function requireAdmin(
     const profile = await getAdminProfile();
 
     if (payload.sub !== profile.username || payload.role !== "admin") {
-      res.status(401).json({ message: "Admin authentication required" });
+      res.status(401).json({
+        ok: false,
+        data: null,
+        error: "Admin authentication required",
+      });
       return;
     }
 
@@ -120,7 +136,11 @@ export async function requireAdmin(
     next();
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError) {
-      res.status(401).json({ message: "Admin authentication required" });
+      res.status(401).json({
+        ok: false,
+        data: null,
+        error: "Admin authentication required",
+      });
       return;
     }
     next(error);
@@ -139,7 +159,11 @@ export function requireTrustedOrigin(
   ];
 
   if (!origin || !allowedOrigins.includes(origin)) {
-    res.status(403).json({ message: "Request origin is not allowed" });
+    res.status(403).json({
+      ok: false,
+      data: null,
+      error: "Request origin is not allowed",
+    });
     return;
   }
 
