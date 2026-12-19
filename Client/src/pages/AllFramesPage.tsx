@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { FrameDetailModal } from '../components/FrameDetailModal';
 import type { FrameItem } from '../types/FrameItem';
 import { FaSearch } from 'react-icons/fa';
+import { getOptimizedImage } from '../utils/GetOptimizedImage';
 
 export const AllFramesPage = () => {
   const [frames, setFrames] = useState<FrameItem[]>([]);
@@ -103,9 +104,15 @@ export const AllFramesPage = () => {
                 {/* Square Image */}
                 <figure className="aspect-square w-full overflow-hidden bg-base-200">
                   <img
-                    src={frame.imageUrl}
+                    src={getOptimizedImage(frame.imageUrl, {
+                      width: 500,
+                    })}
                     alt={frame.title}
                     loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    width="500"
+                    height="500"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </figure>

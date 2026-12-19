@@ -2,6 +2,7 @@ import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { NavLink } from 'react-router';
+import { getOptimizedImage } from '../utils/GetOptimizedImage';
 
 interface CollectionItem {
   id: string;
@@ -96,9 +97,15 @@ export const CollectionPage: React.FC = () => {
                 {/* Square Image */}
                 <figure className="aspect-square w-full overflow-hidden bg-base-200">
                   <img
-                    src={item.image}
+                    src={getOptimizedImage(item.image, {
+                      width: 500,
+                    })}
                     alt={item.title}
                     loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    width="500"
+                    height="500"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </figure>

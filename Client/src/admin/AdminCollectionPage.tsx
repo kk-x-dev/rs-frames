@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 import { FaPlus, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getOptimizedImage } from '../utils/GetOptimizedImage';
 
 interface CollectionItem {
   id: string;
@@ -189,11 +190,17 @@ export const AdminCollectionPage = () => {
               {/* Square Image */}
               <figure className="aspect-square w-full overflow-hidden bg-base-200">
                 <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                    src={getOptimizedImage(item.image, {
+                      width: 500,
+                    })}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    width="500"
+                    height="500"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
               </figure>
 
               {/* Card Body: Title & Actions */}

@@ -41,7 +41,7 @@ export default function AdminLayout() {
     setErrorMessage("");
     try {
       const { data } = await axios.post(`${apiBaseUrl}/admin/login`, { username, password });
-      setAdmin(data.admin);
+      setAdmin(data.data.admin);
       setPassword("");
     } catch {
       setErrorMessage("Login failed. Check your username and password.");

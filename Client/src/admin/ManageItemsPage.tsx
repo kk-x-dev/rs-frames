@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 import { FaPlus, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getOptimizedImage } from '../utils/GetOptimizedImage';
 
 interface FrameItem {
   id: string;
@@ -147,9 +148,15 @@ export const ManageItemsPage = () => {
               {/* Square Image */}
               <figure className="aspect-square w-full overflow-hidden bg-base-200">
                 <img
-                  src={frame.image}
+                  src={getOptimizedImage(frame.image, {
+                    width: 500,
+                  })}
                   alt={frame.title}
                   loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  width="500"
+                  height="500"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </figure>
